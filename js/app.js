@@ -10,8 +10,9 @@
        chọn hình rồi bấm × thì mặt bằng chỉ còn các loại đã chọn, bấm ⋮⋮⋮ lần nữa thì hiện lại tất cả.
        Điện thoại: giữ và kéo từng nút sang chỗ khác (nhớ vị trí trên máy người xem).
    - Tab "Tủ Rack & Tủ KNX" (chủ dự án 19/11/2026): mỗi tầng 1 mặt bằng (nền bản vẽ control, đã xoá ký hiệu thiết bị) chỉ có tủ + mã + thẻ tủ.
-     6 tủ rack (bấm tủ → khung tủ chia U) – thẻ: thiết bị trong tủ có IP; 13 tủ KNX (Tầng 1 từ 18/11/2026; các tầng khác dự kiến, ưu tiên
-     đặt trong WC) – thẻ: module KNX + model + phụ kiện; bấm thẻ / tủ → khung tủ. Thẻ đặt ngoài khối nhà, dây nét đứt cam có "cục u" ở mép thẻ.
+     6 tủ rack (bấm tủ → khung tủ chia U) – thẻ: thiết bị trong tủ có IP; 16 tủ KNX (Tầng 1 từ 18/11/2026; các tầng khác dự kiến, ưu tiên
+     đặt trong WC; 25/11/2026 theo đối tác: T2, T3 mỗi tầng 5 tủ, Sân thượng không có tủ – không có mặt bằng ở tab này, 2 module
+     Sân thượng trong tủ T4-KP01, dòng module ghi khu vực) – thẻ: module KNX + model + phụ kiện; bấm thẻ / tủ → khung tủ. Thẻ đặt ngoài khối nhà, dây nét đứt cam có "cục u" ở mép thẻ.
      Tab Camera không còn ký hiệu NG (và cụm đầu ghi Tầng 1) ở tầng có tủ; tab Control không còn module KNX; tab TEL-DATA không còn T1-RK02.
    - Tab "Ổ cắm" (19/11/2026): chỉ ổ cắm – tủ điện (T…-PN…) không thuộc phạm vi cấp, đã bỏ; bỏ 5 mặt bằng trunking (chỉ có tủ điện).
    - Tìm mã/IP trên cả 6 bộ mặt bằng (↑ ↓ Enter); mã thiết bị trong tủ (rack, KNX) mở khung tủ chứa nó ở tab Tủ.
@@ -930,7 +931,7 @@
     const mods = T.module.map((m) => {
       const k = kpLoai(m.model);
       return `<div class="rk-it kp-it${m.ma === chon ? " chon" : ""}" data-ma="${esc(m.ma)}"><span class="m">${esc(m.ma)}</span><span class="n">${esc(m.ten)}</span>
-        <span class="u">${esc(m.ky_hieu)}</span><span class="d"><i style="background:${k[2]}"></i>${esc(m.model)} · ${esc(k[1])}</span></div>`;
+        <span class="u">${esc(m.ky_hieu)}</span><span class="d"><i style="background:${k[2]}"></i>${esc(m.model)} · ${esc(k[1])}${m.khu_vuc ? ` · <b>ở ${esc(m.khu_vuc)}</b>` : ""}</span></div>`;
     }).join("");
     const phu = T.phu_kien.map((x) => `<div class="rk-it"><span class="m no">—</span><span class="n">${esc(x.ten)}</span><span class="u"></span>
         <span class="d">${esc(x.ghi_chu)}</span></div>`).join("");
@@ -939,7 +940,7 @@
     const el = document.createElement("div");
     el.className = "rk-dr kp-dr";
     el.innerHTML = `<div class="rk-h"><div class="rk-ico kp-ico">${KP_ICON}</div><div><div class="ma">${esc(T.ma)}</div>
-        <div class="sub">Tủ KNX · Control · ${esc(T.khu_vuc)} · ${T.ten_doi_tac ? `<b>${esc(T.ten_doi_tac)}</b> theo đối tác${T.nhan_anh ? ` (nhãn “${esc(T.nhan_anh)}”)` : ""}` : "<b>dự kiến</b> – chờ đối tác xác nhận"}</div></div>
+        <div class="sub">Tủ KNX · Control · ${esc(T.khu_vuc)} · ${T.ten_doi_tac ? `<b>${esc(T.ten_doi_tac)}</b> theo đối tác${T.nhan_anh ? ` (nhãn “${esc(T.nhan_anh)}”)` : ""}` : T.trang_thai.startsWith("Số tủ: đối tác") ? "<b>dự kiến</b> – số tủ đối tác đã xác nhận" : "<b>dự kiến</b> – chờ đối tác xác nhận"}</div></div>
         <button class="x" type="button" aria-label="Đóng">×</button></div>
       <div class="rk-tags"><span class="${xacNhan ? "kp-ok" : "kp-du"}">${xacNhan ? "Module trong tủ: đối tác xác nhận" : "Module trong tủ: dự đoán"}</span>
         <span>Vị trí: dự đoán</span>${T.canh_tu_dien ? `<span>Cạnh tủ điện <b>${esc(T.canh_tu_dien)}</b></span>`
