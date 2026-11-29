@@ -378,7 +378,7 @@
   function theKnx(T) {
     return `<div class="h">Tủ ${esc(T.ma)}</div>` + T.module.map((m) =>
       `<div class="r"><i style="background:${kpLoai(m.model)[2]}"></i><b>${esc(m.ma)}</b><span>${esc(m.model)}</span></div>`).join("")
-      + `<div class="f">+ ${T.phu_kien.map((x) => esc(x.ten)).join(" · ")}</div>`;
+      + (T.phu_kien.length ? `<div class="f">+ ${T.phu_kien.map((x) => esc(x.ten)).join(" · ")}</div>` : "");   // 28/11/2026: tủ WC trên T2/T3 không phụ kiện
   }
   // Đặt thẻ ngoài khối nhà (chủ dự án 19/11/2026): khối nhà = P.khoi_nha (khung bao nét bản vẽ, chuan_bi_ban_mau.khoi_nha).
   // Thử 4 phía (trái / phải / trên / dưới), thẻ thẳng hàng với tủ rồi dời dọc cạnh (thẻ so le, mũi tên kẻ xéo được).
@@ -914,8 +914,10 @@
     closeRack();
     closeLens();
     const dt = matchMedia("(max-width: 760px)").matches;
-    // mặt trước: hàng 1 = MCB 2P + module đầu tiên (như ảnh tủ A), sau đó xếp lần lượt, mỗi hàng tối đa 12 module DIN
-    const khoi = [{ ma: "", ten: "MCB 2P", w: 2, mau: "#6b778a", phu: 1 }, ...T.module.map((m) => {
+    // mặt trước: hàng 1 = MCB 2P + module đầu tiên (như ảnh tủ A), sau đó xếp lần lượt, mỗi hàng tối đa 12 module DIN.
+    // 28/11/2026 (chủ dự án): tủ không có phụ kiện (tủ WC trên T2/T3) → không vẽ MCB, thanh nối đất.
+    const coPk = (t) => T.phu_kien.some((x) => x.ten.startsWith(t));
+    const khoi = [...(coPk("MCB") ? [{ ma: "", ten: "MCB 2P", w: 2, mau: "#6b778a", phu: 1 }] : []), ...T.module.map((m) => {
       const k = kpLoai(m.model);
       return { ma: m.ma, ten: m.model, w: k[3], mau: k[2] };
     })];
@@ -927,7 +929,7 @@
     const plate = hang.map((h) => `<div class="kp-rail">${h.map((b) =>
       `<div class="kp-m${b.phu ? " phu" : ""}${b.ma && b.ma === chon ? " chon" : ""}" data-ma="${esc(b.ma)}" style="flex:0 0 ${b.w * 100 / 12}%;--c:${b.mau}" title="${esc(b.ten)}">
          <b>${esc(b.ma || b.ten)}</b>${b.ma ? `<span>${esc(b.ten)}</span>` : ""}</div>`).join("")}</div>`).join("")
-      + `<div class="kp-bar">Thanh nối đất / trung tính</div>`;
+      + (coPk("Thanh nối đất") ? `<div class="kp-bar">Thanh nối đất / trung tính</div>` : "");
     const mods = T.module.map((m) => {
       const k = kpLoai(m.model);
       return `<div class="rk-it kp-it${m.ma === chon ? " chon" : ""}" data-ma="${esc(m.ma)}"><span class="m">${esc(m.ma)}</span><span class="n">${esc(m.ten)}</span>
