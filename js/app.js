@@ -269,7 +269,9 @@
         return `<div class="lgp-i${on ? " chon" : ""}"${ok ? ` data-ma="${esc(i.ma)}" role="button" tabindex="0" aria-pressed="${on}"` : ""}>${legendSym(i)}
         <div class="lgp-t">${i.hinh === "anh" ? `<em>${esc(i.ma)}</em> ` : ""}${esc(i.ten)}<small>${esc(i.model)}</small></div>
         <b class="num">${i.sl}</b></div>`;
-      }).join("")}`).join("");
+      }).join("")}`).join("")
+      // 30/11/2026: ghi chú switch trên mặt bằng camera (switch đặt trong tủ, không vẽ ký hiệu riêng; Ngoại vi: chờ chốt tủ)
+      + (plan.ghi_chu ? `<div class="lgp-note ${plan.ghi_chu.muc}"><b>Switch:</b> ${esc(plan.ghi_chu.text).replace(/[A-Z0-9]{2}-[A-Z]{2}-?\d{2}/g, (m) => `<span class="nw">${m}</span>`)}</div>` : "");
   }
 
   /* ================= mặt bằng (dùng chung 6 tab) ================= */

@@ -331,6 +331,13 @@ aside h5 { margin: 14px 8px 6px; font-size: 11px; font-weight: 700; color: var(-
 .lgp-t small { display: block; color: var(--muted); font-size: 11.5px; }
 .lgp-t em { font-style: normal; font-weight: 800; color: var(--code-yellow); }
 .lgp-i > b { color: var(--code-yellow); font-size: 15px; min-width: 22px; text-align: right; }
+/* 30/11/2026: ghi chú switch (mặt bằng camera) – ok: xanh, cho (chờ chốt): cam */
+.lgp-note { margin-top: 12px; padding: 9px 11px; border-radius: 8px; font-size: 12.5px; line-height: 1.45; color: var(--text);
+  background: var(--accent-soft); border-left: 3px solid var(--accent); }
+.lgp-note b { color: var(--accent); }
+.lgp-note .nw { white-space: nowrap; }
+.lgp-note.cho { background: rgba(242, 161, 28, .14); border-left-color: var(--orange); }
+.lgp-note.cho b { color: var(--orange); }
 .sym { display: grid; place-items: center; justify-self: center; font-size: 10.5px; font-weight: 800; letter-spacing: .2px; }
 .sym.tron { width: 30px; height: 30px; border-radius: 50%; }
 .sym.chu-nhat { width: 40px; height: 20px; border-radius: 4px; }

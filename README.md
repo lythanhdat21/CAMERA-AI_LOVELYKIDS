@@ -3,7 +3,7 @@
 Trang web tĩnh (HTML, CSS, JS) thay cho bộ PDF mặt bằng khi gửi đối tác. Không cần máy chủ hay cơ sở dữ liệu.
 
 - **Xem trên máy:** mở `index.html` bằng trình duyệt.
-- **Dữ liệu cập nhật:** 29/11/2026. Tổng 471 thiết bị, 429 nhãn trên 34 trang mặt bằng; dung lượng khoảng 33 MB.
+- **Dữ liệu cập nhật:** 30/11/2026. Tổng 471 thiết bị, 429 nhãn trên 34 trang mặt bằng; dung lượng khoảng 33 MB.
 - **Không sửa tay** các file trong thư mục này. Thư mục được tạo lại bằng
   `10_DOCS-SCRIPT/script/website/xuat_ban_website.py` (xem `10_DOCS-SCRIPT/docs/2026-11-16_11_…`).
 
