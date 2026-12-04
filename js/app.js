@@ -168,6 +168,7 @@
         <ul>${x.nhom.map(([n, v]) => `<li><b class="num">${v}</b> ${esc(n)}</li>`).join("")}</ul>
         <div>${ip}</div><div class="go">Xem mặt bằng →</div></a>`;
     }).join("")}</section>
+    ${khungBaoGia()}
     <section class="grid2">
       <div class="panel"><h3>Số thiết bị theo khu vực</h3><div class="tbl-wrap">
         <table class="t num"><tr><th>Khu vực</th><th>Camera</th><th>Control</th><th>Ổ cắm</th>
@@ -191,6 +192,28 @@
             <li><i style="background:var(--code-c)"></i>Số thứ tự trong khu vực</li></ul></div>
         <p class="note">Mọi thiết bị dùng chung cách ghi: <b>T1-CH01</b> = camera nhiệt (CH) số 01 ở Tầng 1; <b>T2-SW03</b> = công tắc số 03 ở Tầng 2. Mã loại camera: <b>CC</b> bán cầu AI · <b>CR</b> trụ · <b>CD</b> bán cầu 2MP · <b>CH</b> nhiệt · <b>CX</b> xoay (PTZ). Thiết bị ngoài camera hiện chỉ có mã nhãn.</p>
       </div></div>
+    </section>`;
+  }
+
+  /* ================= Tổng quan: theo báo giá version 9 (04/12/2026) =================
+     Bảng so sánh v1 → v9 cho các hạng mục chạm tới website + danh sách mã đã cấp nhưng chưa có vị trí trên mặt bằng
+     (ổ thoại TL, điện thoại PH, tủ Façade PF, trụ Swing Barrier SB – thiet_bi_khac/cho_vi_tri_bao_gia_v9.py). */
+  const CVT = D.cho_vi_tri;
+  const CVT_TT = { co: ["ok", "Đã cập nhật"], de: ["cho", "Vị trí đề xuất"], cho: ["cho", "Chờ vị trí"], moi: ["moi", "Mới – chờ vị trí"] };
+  function khungBaoGia() {
+    if (!CVT) return "";
+    const so = CVT.nhom.reduce((s, g) => s + g.items.length, 0);
+    return `<section class="panel bg9" id="bao-gia-v9">
+      <h3>Theo báo giá version 9 <span class="sub">${esc(CVT.ngay)} · so với version 1</span></h3>
+      <div class="tbl-wrap"><table class="t bg9-t"><tr><th>Hạng mục</th><th>Version 1</th><th>Version 9</th><th>Trên website</th><th>Trạng thái</th></tr>
+        ${CVT.so_sanh.map(([h, a, b, w, tt]) => `<tr><td>${esc(h)}</td><td class="z">${esc(a)}</td><td><b>${esc(b)}</b></td>
+          <td>${esc(w)}</td><td><span class="tag ${CVT_TT[tt][0]}">${CVT_TT[tt][1]}</span></td></tr>`).join("")}</table></div>
+      <h4><b class="num">${so}</b> mã không có ký hiệu riêng trên mặt bằng <span>tìm được bằng ô tìm kiếm · điện thoại chỉ tới ổ thoại của phòng · tủ Façade, trụ Swing Barrier chờ bản vẽ</span></h4>
+      <div class="cvt">${CVT.nhom.map((g) => `<div class="cvt-g ${g.loai}">
+        <div class="cvt-h"><span class="cvt-loai">${esc(g.loai)}</span><b>${esc(g.ten)}</b><span class="num">${g.items.length}</span></div>
+        <div class="cvt-m">${esc(g.model)}</div><p>${esc(g.ghi_chu)}</p>
+        <ul>${g.items.map((x) => `<li id="cvt-${esc(x.ma)}"><b>${esc(x.ma)}</b>${x.ip ? `<span class="ip">${esc(x.ip)}</span>` : ""}
+          <em>${esc(x.phong)}${x.o_thoai ? ` · ổ ${esc(x.o_thoai)}` : ""}</em></li>`).join("")}</ul></div>`).join("")}</div>
     </section>`;
   }
 
@@ -992,6 +1015,13 @@
     if (T) for (const m of T.module) ALL.push({ ma: m.ma, ip: "", t: "tu", pi, i, kp: T.ma, kv: `Trong tủ ${T.ma} · ${p.khu_vuc}` });
     if (R) for (const x of [...R.units, ...R.ngoai_u]) if (x.ma) ALL.push({ ma: x.ma, ip: x.ip, khong_ip: x.khong_ip, t: "tu", pi, i, rk: R.ma, kv: `Trong tủ ${R.ma} · ${p.khu_vuc}` });
   }));
+  // 04/12/2026: mã chưa có vị trí (báo giá version 9) – mở tab Tổng quan, chỉ vào dòng mã
+  // điện thoại PH (04/12/2026): không có ký hiệu riêng – tìm thì chỉ tới ổ thoại của phòng trên mặt bằng TEL-DATA
+  if (CVT) for (const g of CVT.nhom) for (const x of g.items) {
+    const o = x.o_thoai && ALL.find((a) => a.ma === x.o_thoai && !a.cvt);
+    if (o) ALL.push({ ...o, ma: x.ma, ip: x.ip, kv: `Điện thoại · cắm ổ ${x.o_thoai} · ${x.phong}` });
+    else ALL.push({ ma: x.ma, ip: x.ip, cvt: true, khong_ip: !x.ip, kv: `Chưa có vị trí · ${g.ten} · ${x.khu_vuc}` });
+  }
   const top = $("#top"), input = $(".search input");
   const drop = document.createElement("div");
   drop.className = "drop"; drop.hidden = true;
@@ -1038,6 +1068,16 @@
     input.value = x.ma;
     input.blur();
     top.classList.remove("tim");
+    if (x.cvt) {
+      showTab("tong-quan");
+      const li = document.getElementById("cvt-" + x.ma);
+      $$(".cvt li.hl").forEach((e) => e.classList.toggle("hl", false));
+      li.classList.add("hl");
+      li.scrollIntoView({ block: "center" });
+      setTimeout(() => li.classList.toggle("hl", false), 5000);
+      history.replaceState(null, "", "#ma=" + encodeURIComponent(x.ma));
+      return;
+    }
     lastPage[x.t] = x.pi;
     showTab(x.t);
     if (cur !== x.pi) loadPlan(x.pi);

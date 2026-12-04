@@ -584,3 +584,28 @@ aside h5 { margin: 14px 8px 6px; font-size: 11px; font-weight: 700; color: var(-
 .ip-tu.kp-tu.mau { display: inline-grid; position: static; cursor: default; }
 .kp-hint { color: #6b778a; font-size: 10.5px; margin: 2px 0 0 2px; }
 @media (max-width: 760px) { .kp-el { flex: none; } .kp-anh { display: none; } }
+
+/* ===== Tổng quan: theo báo giá version 9 (04/12/2026) ===== */
+.bg9 { margin-top: 16px; }
+.bg9 h3 .sub { font-weight: 500; font-size: 12.5px; color: var(--muted); margin-left: 8px; }
+table.bg9-t th, table.bg9-t td { text-align: left; }
+table.bg9-t td, table.bg9-t td:first-child { white-space: normal; }
+.tag.cho { background: rgba(245, 176, 65, .16); color: #f5b041; }
+.tag.moi { background: rgba(110, 168, 255, .16); color: #8ab8ff; }
+.bg9 h4 { margin: 18px 0 10px; font-size: 14px; color: var(--h); }
+.bg9 h4 span { font-weight: 500; font-size: 12px; color: var(--muted); margin-left: 8px; }
+.cvt { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.cvt-g { border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; min-width: 0; }
+.cvt-h { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--h); }
+.cvt-h .num { margin-left: auto; font-weight: 800; }
+.cvt-loai { font-size: 11px; font-weight: 800; padding: 2px 6px; border-radius: 4px; background: var(--code-b); color: var(--code-fg); }
+.cvt-m { font-size: 12px; color: var(--muted); margin: 4px 0 0; }
+.cvt-g p { font-size: 12px; color: var(--muted); margin: 6px 0 8px; line-height: 1.5; }
+.cvt-g ul { list-style: none; margin: 0; padding: 0; max-height: 330px; overflow: auto; }
+.cvt-g li { display: grid; grid-template-columns: auto 1fr; gap: 0 10px; padding: 5px 6px; border-top: 1px solid var(--row-line); font-size: 12.5px; border-radius: 4px; }
+.cvt-g li b { color: var(--text); font-weight: 800; }
+.cvt-g li .ip { color: var(--lbl-ip); text-align: right; }
+.cvt-g li em { grid-column: 1 / -1; font-style: normal; color: var(--muted); font-size: 11.5px; }
+.cvt-g li.hl { background: rgba(52, 209, 188, .22); outline: 1.5px solid #34d1bc; }
+@media (max-width: 1100px) { .cvt { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 760px) { .cvt { grid-template-columns: 1fr; } }
