@@ -47,7 +47,8 @@
     pa: { ten: "Âm thanh PA", dv: "loa", khongIp: true },      // 18/11/2026: loa 100V – không dùng IP
     tu: { ten: "Tủ Rack & Tủ KNX", dv: "tủ" },                  // 19/11/2026
   };
-  const LA_TU = new Set(["RK", "KP"]);                                   // tủ rack, tủ KNX (18/11/2026)
+  const LA_TU = new Set(["RK", "KP", "PF", "SB"]);                       // tủ rack, tủ KNX (18/11/2026); tủ Façade, trụ Swing Barrier (05/12/2026)
+  const TEN_TU = { KP: " · tủ KNX", RK: " · tủ rack", PF: " · tủ Façade", SB: " · Swing Barrier" };
   // số trên danh sách mặt bằng: tab Tủ = số tủ; tab khác = thiết bị trên mặt bằng + module KNX của tầng (Control, so_trong – nằm ở tab Tủ)
   const soTb = (p) => (p.tab === "tu" ? p.items.length : p.items.length + (p.so_trong || 0));
   const quaLoc = (F, loai, trong) => !F || F.has(loai) || (trong || []).some((c) => F.has(c));   // tủ KNX qua lọc nếu chứa loại đã chọn
@@ -208,7 +209,7 @@
       <div class="tbl-wrap"><table class="t bg9-t"><tr><th>Hạng mục</th><th>Version 1</th><th>Version 9</th><th>Trên website</th><th>Trạng thái</th></tr>
         ${CVT.so_sanh.map(([h, a, b, w, tt]) => `<tr><td>${esc(h)}</td><td class="z">${esc(a)}</td><td><b>${esc(b)}</b></td>
           <td>${esc(w)}</td><td><span class="tag ${CVT_TT[tt][0]}">${CVT_TT[tt][1]}</span></td></tr>`).join("")}</table></div>
-      <h4><b class="num">${so}</b> mã không có ký hiệu riêng trên mặt bằng <span>tìm được bằng ô tìm kiếm · điện thoại chỉ tới ổ thoại của phòng · tủ Façade, trụ Swing Barrier chờ bản vẽ</span></h4>
+      <h4><b class="num">${so}</b> mã bổ sung theo báo giá <span>tìm được bằng ô tìm kiếm · điện thoại chỉ tới ổ thoại của phòng (ổ phòng học cạnh TV) · tủ Façade, trụ Swing Barrier ở tab Tủ Rack &amp; Tủ KNX</span></h4>
       <div class="cvt">${CVT.nhom.map((g) => `<div class="cvt-g ${g.loai}">
         <div class="cvt-h"><span class="cvt-loai">${esc(g.loai)}</span><b>${esc(g.ten)}</b><span class="num">${g.items.length}</span></div>
         <div class="cvt-m">${esc(g.model)}</div><p>${esc(g.ghi_chu)}</p>
@@ -344,8 +345,10 @@
     const nk = P.items.filter((i) => i.loai === "KP").length;
     const ipTu = P.items.filter((i) => i.loai === "RK" && TU[i.ma]).reduce((s, i) => s + tbCoIp(TU[i.ma]).length, 0);
     const nTrong = P.items.reduce((s, i) => s + (i.loai === "KP" ? (i.trong || []).length : 0), 0);
+    const nf = P.items.filter((i) => i.loai === "PF").length, ns = P.items.filter((i) => i.loai === "SB").length;   // 05/12/2026
     $("#count").textContent = planTab === "tu"
-      ? [nr && `${nr} tủ rack` + (ipTu ? ` (${ipTu} thiết bị có IP)` : ""), nk && `${nk} tủ KNX (${nTrong} module)`].filter(Boolean).join(" · ")
+      ? [nr && `${nr} tủ rack` + (ipTu ? ` (${ipTu} thiết bị có IP)` : ""), nk && `${nk} tủ KNX (${nTrong} module)`,
+        nf && `${nf} tủ Façade`, ns && `Swing Barrier ${ns} trụ`].filter(Boolean).join(" · ")
       : (nip ? `${n} ${INFO[planTab].dv} · ${nip} có IP` : `${n} ${INFO[planTab].dv} · ${INFO[planTab].khongIp ? "không dùng IP" : "chưa có IP"}`)
         + (P.so_trong ? ` · gồm ${P.so_trong} module KNX ở tab Tủ` : "");
     renderStrip(stp, P);
@@ -468,6 +471,11 @@
      Trả về { chỉ số item: màu }. */
   const mauTuSat = () => Object.fromEntries(P.items.map((it, i) => [i, it.mau]).filter(([, m]) => m));
   // Thẻ tủ rack (tab Tủ, 19/11/2026): cùng kiểu thẻ tủ KNX – "Tủ T1-RK01" + thiết bị trong tủ có IP (PA2, duyệt 17/11/2026)
+  // 05/12/2026: thẻ tủ Façade / Swing Barrier – nội dung dựng sẵn ở chuan_bi_ban_mau.them_facade_barrier (it.the: h, r[[nhãn, giá trị]], f[])
+  function theKhac(X) {
+    return `<div class="h">${esc(X.h)}</div>` + X.r.map(([a, b]) => `<div class="r"><i></i><em>${esc(a)}</em><span>${esc(b)}</span></div>`).join("")
+      + X.f.map((t) => `<div class="f">${esc(t)}</div>`).join("");
+  }
   function theRack(R) {
     return `<div class="h">Tủ ${esc(R.ma)}</div>` + tbCoIp(R).map((x) =>
       `<div class="r"><i class="${x.nhom}"></i><b>${esc(x.ma)}</b><span>${esc(x.ip)}</span></div>`).join("")
@@ -482,14 +490,14 @@
     const thuTu = P.items.map((it, i) => i).sort((a, b) => (P.items[a].loai === "RK" ? 0 : 1) - (P.items[b].loai === "RK" ? 0 : 1) || a - b);
     thuTu.forEach((i) => {
       const it = P.items[i];
-      const R = it.loai === "RK" && TU[it.ma], K = it.loai === "KP" && TUK[it.ma];
-      if (!R && !K) return;
+      const R = it.loai === "RK" && TU[it.ma], K = it.loai === "KP" && TUK[it.ma], X = !R && !K && it.the;
+      if (!R && !K && !X) return;
       const el = document.createElement("div");
-      el.className = K ? "ip-tu kp-tu" : "ip-tu kp-tu rk-the";
+      el.className = K ? "ip-tu kp-tu" : X ? "ip-tu kp-tu khac-the" : "ip-tu kp-tu rk-the";
       el.dataset.i = i;
       el.style.setProperty("--fs", P.fs + "px");
       if (P.mau[i]) el.style.setProperty("--mau-the", P.mau[i]);      // tủ sát tủ khác: thẻ, dây, nhãn cùng 1 màu riêng
-      el.innerHTML = K ? theKnx(K) : theRack(R);
+      el.innerHTML = K ? theKnx(K) : X ? theKhac(X) : theRack(R);
       stage.appendChild(el);
       const T = datTheKnx(it, el, theDat, dayDat) || datTheKnx(it, el, theDat);   // không còn chỗ: cho dây cắt dây khác (không bỏ thẻ)
       if (!T) { el.remove(); return; }
@@ -517,7 +525,7 @@
       u.dataset.i = i;
       if (P.mau[i]) u.style.fill = P.mau[i];
       svg.appendChild(u);
-      el.addEventListener("click", (e) => { e.stopPropagation(); if (K) openKnx(it.ma); else openRack(it.ma); });
+      el.addEventListener("click", (e) => { e.stopPropagation(); if (K) openKnx(it.ma); else if (R) openRack(it.ma); });
       el.addEventListener("pointerdown", (e) => e.stopPropagation());
     });
     return theDat.length;
@@ -1007,8 +1015,8 @@
 
   /* ================= tìm kiếm (6 bộ mặt bằng) ================= */
   const ALL = PLAN_TABS.flatMap((t) => MB[t].flatMap((p, pi) => p.items.map((it, i) => ({
-    ma: it.ma, ip: it.ip, t, pi, i, kv: `${INFO[t].ten} · ${p.khu_vuc}${isTrunking(p) ? " · trunking" : ""}`
-      + (it.loai === "KP" ? " · tủ KNX" : it.loai === "RK" ? " · tủ rack" : "") }))));
+    ma: it.ma, ip: it.ip, t, pi, i, khong_ip: it.loai === "PF" || it.loai === "SB", kv: `${INFO[t].ten} · ${p.khu_vuc}${isTrunking(p) ? " · trunking" : ""}`
+      + (TEN_TU[it.loai] || "") }))));
   // thiết bị trong tủ (module KNX, thiết bị tủ rack): mở tab Tủ, đúng tầng, mở khung tủ chứa nó
   MB.tu.forEach((p, pi) => p.items.forEach((it, i) => {
     const T = it.loai === "KP" && TUK[it.ma], R = it.loai === "RK" && TU[it.ma];
@@ -1018,6 +1026,7 @@
   // 04/12/2026: mã chưa có vị trí (báo giá version 9) – mở tab Tổng quan, chỉ vào dòng mã
   // điện thoại PH (04/12/2026): không có ký hiệu riêng – tìm thì chỉ tới ổ thoại của phòng trên mặt bằng TEL-DATA
   if (CVT) for (const g of CVT.nhom) for (const x of g.items) {
+    if (ALL.some((a) => a.ma === x.ma)) continue;          // 05/12/2026: tủ Façade, trụ Swing Barrier đã có trên mặt bằng tab Tủ
     const o = x.o_thoai && ALL.find((a) => a.ma === x.o_thoai && !a.cvt);
     if (o) ALL.push({ ...o, ma: x.ma, ip: x.ip, kv: `Điện thoại · cắm ổ ${x.o_thoai} · ${x.phong}` });
     else ALL.push({ ma: x.ma, ip: x.ip, cvt: true, khong_ip: !x.ip, kv: `Chưa có vị trí · ${g.ten} · ${x.khu_vuc}` });
